@@ -9,9 +9,10 @@ import { socialCard } from "../data/hero.ts";
 interface Props {
   title: string;
   description: string;
+  analytics?: "/" | "/404";
 }
 
-const { title, description } = Astro.props;
+const { title, description, analytics } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = await getImage({ src: image(socialCard(media).image), width: 1200, height: 630, fit: "cover", format: "jpeg", quality: 85 });
 const ogUrl = new URL(og.src, Astro.site);
@@ -41,7 +42,15 @@ const ogUrl = new URL(og.src, Astro.site);
     <link rel="preconnect" href="https://media.botropolis.city" />
     <slot name="head" />
   </head>
-  <body>
+  <body data-analytics-page={analytics}>
     <slot />
   </body>
 </html>
+
+<script>
+  import { startAnalytics } from "../scripts/analytics.ts";
+
+  const key: string = import.meta.env.PUBLIC_POSTHOG_KEY ?? "";
+  const page = document.body.dataset.analyticsPage;
+  if (key && page) void import("posthog-js").then(({ default: posthog }) => startAnalytics(posthog, key, page));
+</script>

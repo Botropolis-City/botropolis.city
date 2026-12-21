@@ -79,6 +79,13 @@ GIFs are not imported; they are for the app's README.
 Until the city films a still per view, the nine views are frames of `layers/views.mp4` at the seconds `tools/import-media.ts` names.
 Refilming that clip can move them, so look at the views section after an import.
 
+## Analytics
+
+The home page and the 404 page count page views in PostHog (`src/scripts/analytics.ts`), cookieless and with nothing else captured.
+A page takes part only when it passes `analytics` to `Base`, and every address in an event is cut to that page's template (`/` or `/404`), so the path a visitor asked for never leaves the browser.
+The Go module pages under `/botropolis` don't use `Base` and send nothing.
+The project key is public; it is the repo variable `PUBLIC_POSTHOG_KEY`, set by Terraform in the wasp `infrastructure` repo, and only the deploy job builds with it, so pull request builds and `make` builds load no PostHog code.
+
 ## Secrets
 
 Nothing secret is stored in this repo or in a `.env`.
